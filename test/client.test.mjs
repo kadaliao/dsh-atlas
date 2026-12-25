@@ -103,6 +103,13 @@ test('the window can be moved by the top of the panel before the map and its top
   assert.equal(map.props['data-window-drag'], undefined);
 });
 
+test('the top left corner is left to Harness while its sidebar is folded', () => {
+  // Harness draws "open the sidebar" and "new session" there, at a z-index below the panel's own layers, and says how
+  // far they reach in --dsh-frame-leading-clearance.
+  assert.match(source, /\.atl-root \{[^}]*isolation: isolate;/, "the panel's layers stay under Harness's buttons");
+  assert.match(source, /const topBar = h\(\s*'div',\s*\{[^\n]*left: 'max\(14px, var\(--dsh-frame-leading-clearance, 0px\)\)'/, 'the top bar starts after them');
+});
+
 test('a tool result with a card becomes a turn-level row; atlas_look does not', () => {
   const { events } = loadClient();
   const def = events[0];

@@ -7,7 +7,7 @@ window.__ModuleLoader__.load({
 
     const NS = 'atlas';
     // This client half's version; test/updates.test.mjs keeps it equal to package.json.
-    const VERSION = '0.1.11';
+    const VERSION = '0.1.12';
     // The version and GitHub link in the title chip, from the shared update block once apply(ctx) has run.
     let About = null;
     const PANEL_ID = 'atlas';
@@ -385,7 +385,7 @@ window.__ModuleLoader__.load({
     // --- styles ---------------------------------------------------------------------
 
     const CSS = `
-.atl-root { position: relative; width: 100%; height: 100%; min-height: 360px; overflow: hidden; color: ${C.ink};
+.atl-root { position: relative; isolation: isolate; width: 100%; height: 100%; min-height: 360px; overflow: hidden; color: ${C.ink};
   background: radial-gradient(ellipse at 50% 55%, #0d1630 0%, #070b18 55%, #03050b 100%); font-size: 13px; }
 .atl-stars { position: absolute; inset: 0; pointer-events: none; opacity: .7; background-repeat: repeat; }
 .atl-map { position: absolute; inset: 0; }
@@ -1547,7 +1547,7 @@ window.__ModuleLoader__.load({
           video && videoFailed ? h('div', { style: { position: 'absolute', bottom: 30, left: 0, right: 0, textAlign: 'center', color: C.muted, fontSize: 12 } }, t('noOriginal')) : null,
           ids.length > 1 ? navBtn(-1) : null,
           ids.length > 1 ? navBtn(1) : null,
-          h('div', { style: { position: 'absolute', top: 16, left: 20, color: C.muted, fontSize: 12 } }, `${index + 1} / ${ids.length}`),
+          h('div', { style: { position: 'absolute', top: 16, left: 'max(20px, var(--dsh-frame-leading-clearance, 0px))', color: C.muted, fontSize: 12 } }, `${index + 1} / ${ids.length}`),
         ),
         h(
           'div',
@@ -2861,9 +2861,12 @@ window.__ModuleLoader__.load({
       ];
       const years = [...new Set((points ?? []).map((p) => p.y))].sort((a, b) => a - b);
 
+      // While Harness's sidebar is folded, its two buttons (open the sidebar, new session) and the macOS window's own sit
+      // in the top left corner of the panel; --dsh-frame-leading-clearance is how far they reach, unset otherwise. The
+      // bar starts after them, and .atl-root keeps the panel's layers to itself, so none of them covers the buttons.
       const topBar = h(
         'div',
-        { 'data-window-drag': true, style: { position: 'absolute', top: 14, left: 14, right: 14, display: 'flex', gap: 8, alignItems: 'center', zIndex: 20 } },
+        { 'data-window-drag': true, style: { position: 'absolute', top: 14, left: 'max(14px, var(--dsh-frame-leading-clearance, 0px))', right: 14, display: 'flex', gap: 8, alignItems: 'center', zIndex: 20 } },
         h(
           'div',
           { className: 'atl-glass', style: { display: 'flex', alignItems: 'center', gap: 8, padding: '0 12px', height: 42, borderRadius: 13, flex: 'none' } },
