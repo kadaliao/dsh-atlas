@@ -1537,7 +1537,7 @@ window.__ModuleLoader__.load({
         );
       return h(
         'div',
-        { className: 'atl-fade', onClick: props.onClose, style: { position: 'absolute', inset: 0, zIndex: 60, background: 'rgba(2,4,10,.92)', display: 'flex' } },
+        { className: 'atl-fade', 'data-window-drag-exclude': true, onClick: props.onClose, style: { position: 'absolute', inset: 0, zIndex: 60, background: 'rgba(2,4,10,.92)', display: 'flex' } },
         h(
           'div',
           { style: { position: 'relative', flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 } },
@@ -2433,6 +2433,27 @@ window.__ModuleLoader__.load({
       );
     }
 
+    /**
+     * The panel with the update bar in a row of its own above it. Harness on macOS has no title bar: the window moves
+     * by the rows marked `data-window-drag`, less the buttons, links and fields in them, and the bar is the top row
+     * while it shows. What can lie over such a row carries `data-window-drag-exclude`. Both marks do nothing in a
+     * browser or on Windows.
+     */
+    const underBar = (Bar, Panel) => (props) =>
+      h(
+        'div',
+        { style: { display: 'flex', flexDirection: 'column', height: '100%', width: '100%', minHeight: 0, minWidth: 0 } },
+        h('div', { 'data-window-drag': true, style: { flex: 'none' } }, h(Bar)),
+        h('div', { style: { flex: '1 1 0%', minHeight: 0, minWidth: 0, position: 'relative' } }, h(Panel, props)),
+      );
+
+    /**
+     * What moves the window where the top bar is not there (loading, an error, a story, the replay, an open photo): the
+     * 14px above it. The map under the rest is dragged itself, so nothing else of it is marked. It comes last in the
+     * panel, since the later of two overlapping regions wins.
+     */
+    const DragStrip = () => h('div', { 'data-dsh-atlas-drag-strip': true, 'data-window-drag': true, 'aria-hidden': true, style: { position: 'absolute', top: 0, left: 0, right: 0, height: 14, pointerEvents: 'none' } });
+
     function AtlasPanel(props) {
       const t = typeof props.t === 'function' ? props.t : fallbackT;
       const lang = t('lang') === 'zh' ? 'zh' : 'en';
@@ -2856,7 +2877,7 @@ window.__ModuleLoader__.load({
 
       const topBar = h(
         'div',
-        { style: { position: 'absolute', top: 14, left: 14, right: 14, display: 'flex', gap: 8, alignItems: 'center', zIndex: 20 } },
+        { 'data-window-drag': true, style: { position: 'absolute', top: 14, left: 14, right: 14, display: 'flex', gap: 8, alignItems: 'center', zIndex: 20 } },
         h(
           'div',
           { className: 'atl-glass', style: { display: 'flex', alignItems: 'center', gap: 8, padding: '0 12px', height: 42, borderRadius: 13, flex: 'none' } },
@@ -2880,7 +2901,7 @@ window.__ModuleLoader__.load({
           filter
             ? h(
                 'span',
-                { className: 'atl-chip', 'data-on': 'true', onClick: () => (setFilter(null), setQuery(''), setSearchNote('')) },
+                { className: 'atl-chip', 'data-on': 'true', 'data-window-drag-exclude': true, onClick: () => (setFilter(null), setQuery(''), setSearchNote('')) },
                 `${filter.label} · ${fmtNum(filter.ids.length)}`,
                 Icon.close(11),
               )
@@ -3061,6 +3082,7 @@ window.__ModuleLoader__.load({
               },
             })
           : null,
+        h(DragStrip),
       );
     }
 
@@ -4104,7 +4126,7 @@ window.__ModuleLoader__.load({
         ctx.uiConversation.events.register(resultDefinition);
         ctx.slots.inject('conversation.chat.node', () => ctx.slots.register({ name: 'conversation.chat.node', key: RESULT_KIND, locale: NS }, withT(AtlasResultRow, { openPanel: open })));
         ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({ name: 'sidebar.panellist', id: PANEL_ID, order: 32, label: () => tr('title') }, updates.marks(AtlasGlyph)));
-        ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: PANEL_ID, locale: NS }, updates.opens(withT(AtlasPanel))));
+        ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: PANEL_ID, locale: NS }, underBar(updates.opens(() => null), withT(AtlasPanel))));
 
         // Map commands the tools leave on the Host: open the panel and pass them on.
         if (typeof document !== 'undefined' && typeof fetch === 'function') {

@@ -87,6 +87,24 @@ test('the client registers its panel, sidebar entry, tool views and result rows'
   assert.equal(events[0].kind, 'atlas-result');
 });
 
+test('the window can be moved by the top of the panel before the map and its top bar are there', () => {
+  // Harness on macOS drags the window by the rows marked `data-window-drag`, and by nothing else.
+  const { slots } = loadClient();
+  const tree = slots.find((s) => s.name === 'main').component({});
+  const rows = find(tree, (n) => n.props['data-window-drag']);
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0], tree.children[0], 'the update bar has the first row');
+  assert.equal(find(rows[0], (n) => n.props['data-kadaliao-update-frame']).length, 1);
+  // Over whatever covers the panel, the later region wins: the strip comes last. It is above every control, 14px down.
+  const [panel] = find(tree, (n) => n.props['data-dsh-atlas']);
+  assert.equal(rows[1], panel.children.at(-1));
+  assert.equal(rows[1].props.style.height, 14);
+  assert.equal(rows[1].props.style.pointerEvents, 'none');
+  // The map is dragged itself.
+  const [map] = find(tree, (n) => n.props.className === 'atl-map');
+  assert.equal(map.props['data-window-drag'], undefined);
+});
+
 test('a tool result with a card becomes a turn-level row; atlas_look does not', () => {
   const { events } = loadClient();
   const def = events[0];
