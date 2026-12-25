@@ -7,7 +7,7 @@ window.__ModuleLoader__.load({
 
     const NS = 'atlas';
     // This client half's version; test/updates.test.mjs keeps it equal to package.json.
-    const VERSION = '0.1.10';
+    const VERSION = '0.1.11';
     // The version and GitHub link in the title chip, from the shared update block once apply(ctx) has run.
     let About = null;
     const PANEL_ID = 'atlas';
@@ -2434,20 +2434,6 @@ window.__ModuleLoader__.load({
     }
 
     /**
-     * The panel with the update bar in a row of its own above it. Harness on macOS has no title bar: the window moves
-     * by the rows marked `data-window-drag`, less the buttons, links and fields in them, and the bar is the top row
-     * while it shows. What can lie over such a row carries `data-window-drag-exclude`. Both marks do nothing in a
-     * browser or on Windows.
-     */
-    const underBar = (Bar, Panel) => (props) =>
-      h(
-        'div',
-        { style: { display: 'flex', flexDirection: 'column', height: '100%', width: '100%', minHeight: 0, minWidth: 0 } },
-        h('div', { 'data-window-drag': true, style: { flex: 'none' } }, h(Bar)),
-        h('div', { style: { flex: '1 1 0%', minHeight: 0, minWidth: 0, position: 'relative' } }, h(Panel, props)),
-      );
-
-    /**
      * What moves the window where the top bar is not there (loading, an error, a story, the replay, an open photo): the
      * 14px above it. The map under the rest is dragged itself, so nothing else of it is marked. It comes last in the
      * panel, since the later of two overlapping regions wins.
@@ -3838,6 +3824,9 @@ window.__ModuleLoader__.load({
             role: 'status',
             'aria-live': 'polite',
             'data-kadaliao-update': phase?.step ?? 'offer',
+            // The top row of the view while it shows: Harness on macOS has no title bar and moves the window by such
+            // rows, less the buttons in them. Does nothing in a browser or on Windows.
+            'data-window-drag': true,
             style: {
               display: 'flex',
               alignItems: 'center',
@@ -4126,7 +4115,9 @@ window.__ModuleLoader__.load({
         ctx.uiConversation.events.register(resultDefinition);
         ctx.slots.inject('conversation.chat.node', () => ctx.slots.register({ name: 'conversation.chat.node', key: RESULT_KIND, locale: NS }, withT(AtlasResultRow, { openPanel: open })));
         ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({ name: 'sidebar.panellist', id: PANEL_ID, order: 32, label: () => tr('title') }, updates.marks(AtlasGlyph)));
-        ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: PANEL_ID, locale: NS }, underBar(updates.opens(() => null), withT(AtlasPanel))));
+        // Harness on macOS has no title bar: the window moves by the rows marked `data-window-drag` (the update bar and
+        // the panel's own top row), less the buttons, links and fields in them.
+        ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: PANEL_ID, locale: NS }, updates.opens(withT(AtlasPanel))));
 
         // Map commands the tools leave on the Host: open the panel and pass them on.
         if (typeof document !== 'undefined' && typeof fetch === 'function') {
